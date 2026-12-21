@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jelajah Kos - FindHouse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="page-wrap">
+        <header class="topbar">
+            <div class="greeting">
+                <h1>Jelajah Kos</h1>
+                <p class="location-sub">
+                    <span class="pin-dot"></span>
+                    Cari kos di seluruh Indonesia berdasarkan kota atau daerah
+                </p>
+            </div>
+            <a href="{{ url_for('main.index') }}" class="back-pill-3d">&larr; Beranda</a>
+        </header>
+
+        <section class="search-panel card-3d">
+            <form class="search-form" method="get" action="{{ url_for('explore.jelajah') }}">
+                <div class="search-input-3d">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" name="kota" value="{{ kota or '' }}"
+                        placeholder="Kota atau daerah, contoh: Malang atau Pekanbaru" required>
+                </div>
+                <button type="submit" class="btn-3d btn-search">Cari Kos</button>
+            </form>
+        </section>
+
+        {% if kota %}
+        <section class="section-block">
+            <div class="section-head">
+                <h2>Hasil Pencarian untuk "{{ kota }}"</h2>
+            </div>
+
+            {% if links %}
+            <div class="results-list">
+                {% for label, url in links %}
+                <a href="{{ url }}" target="_blank" rel="noopener noreferrer" class="link-card-3d">
+                    <strong>{{ label }}</strong>
+                    <span>Buka pencarian kos di {{ kota }} &rarr;</span>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-3d">
+                <p>Tidak ada tautan pencarian yang tersedia untuk kata kunci tersebut.</p>
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+</body>
+
+</html>

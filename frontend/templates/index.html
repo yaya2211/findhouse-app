@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FindHouse - Cari Rumah & Kos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .notif-drawer {
+            display: none;
+            margin-bottom: 22px;
+            padding: 16px 18px;
+        }
+
+        .notif-drawer.is-open {
+            display: block;
+        }
+
+        .notif-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(125, 175, 245, 0.12);
+            font-size: 0.88rem;
+            color: #9fb3cc;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .notif-item strong {
+            display: block;
+            color: #f1f6fc;
+            margin-bottom: 2px;
+        }
+
+        .badge-demo {
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(226, 184, 102, 0.16);
+            color: #e2b866;
+            border: 1px solid rgba(226, 184, 102, 0.35);
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .cat-sub {
+            font-size: 0.72rem;
+            color: #7c90ab;
+        }
+
+        .cat-banner {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(15, 31, 56, 0.75);
+            border: 1px solid rgba(125, 175, 245, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.86rem;
+            color: #9fb3cc;
+        }
+
+        .cat-banner strong {
+            color: #f1f6fc;
+        }
+    </style>
+</head>
+
+<body>
+    {% set q = request.args.get('q', '').strip() %}
+    {% set kategori = request.args.get('kategori', '').strip() %}
+    {% set categories = [
+    ('Rumah', 'home', 'Hunian keluarga'),
+    ('Kost', 'bed', 'Kamar bulanan'),
+    ('Apartemen', 'building', 'Unit modern'),
+    ('Villa', 'umbrella', 'Liburan & santai'),
+    ('Kontrakan', 'key', 'Sewa tahunan'),
+    ('Ruko', 'store', 'Usaha & toko'),
+    ('Tanah', 'map', 'Kavling & lahan'),
+    ('Lainnya', 'grid', 'Pilihan lain')
+    ] %}
+
+    {% set svg_base_kos =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzE1MzY2NyIvPjxyZWN0IHg9IjY1IiB5PSIxMDIiIHdpZHRoPSIyNzAiIGhlaWdodD0iNzgiIHJ4PSIxMiIgZmlsbD0iIzBiMWUyNiIvPjxyZWN0IHg9IjkwIiB5PSI3NiIgd2lkdGg9Ijc4IiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2UyYjg2NiIvPjxyZWN0IHg9IjE4MCIgeT0iNzYiIHdpZHRoPSI3OCIgaGVpZ2h0PSIzMiIgcng9IjgiIGZpbGw9IiNkYmVhZmUiLz48cmVjdCB4PSIyNzAiIHk9Ijg0IiB3aWR0aD0iNDYiIGhlaWdodD0iMjQiIHJ4PSI2IiBmaWxsPSIjNjBhNWZhIi8+PC9zdmc+"
+    %}
+    {% set svg_base_rumah =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzEyMmQ1OCIvPjxwb2x5Z29uIHBvaW50cz0iMjAwLDM4IDEwMCwxMTAgMzAwLDExMCIgZmlsbD0iI2UyYjg2NiIvPjxyZWN0IHg9IjEyMCIgeT0iMTEwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9Ijc0IiByeD0iOCIgZmlsbD0iI2YxZjVmOSIvPjxyZWN0IHg9IjE4MCIgeT0iMTM0IiB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIHJ4PSI0IiBmaWxsPSIjMWUzYThhIi8+PC9zdmc+"
+    %}
+    {% set svg_base_gedung =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzBlMjI0NSIvPjxyZWN0IHg9IjEzMCIgeT0iNDgiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTM2IiByeD0iMTAiIGZpbGw9IiMxZTM4OGEiLz48cmVjdCB4PSIxNTIiIHk9IjY4IiB3aWR0aD0iMjYiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjZmRlNjhhIi8+PHJlY3QgeD0iMTg3IiB5PSI2OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iIzkzYzVmZCIvPjxyZWN0IHg9IjIyMiIgeT0iNjgiIHdpZHRoPSIyNiIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiM5M2M1ZmQiLz48L3N2Zz4="
+    %}
+
+    {% set img_rumah = url_for('static', filename='185479.png') %}
+    {% set img_kost = url_for('static', filename='185480.png') %}
+    {% set img_apartemen = url_for('static', filename='185481.png') %}
+    {% set img_villa = url_for('static', filename='185482.png') %}
+    {% set img_kontrakan = url_for('static', filename='185483.png') %}
+    {% set img_ruko = url_for('static', filename='185484.png') %}
+    {% set img_tanah = url_for('static', filename='185485.png') %}
+    {% set img_lainnya = url_for('static', filename='185486.png') %}
+
+    {% set sample_houses = [
+    {'id': 1, 'name': 'Rumah Minimalis Panam', 'category': 'Rumah', 'location': 'Pekanbaru', 'price': 'Rp 28.000.000 /
+    thn', 'image': img_rumah},
+    {'id': 2, 'name': 'Kost Melati Residence', 'category': 'Kost', 'location': 'Pekanbaru', 'price': 'Rp 850.000 / bln',
+    'image': img_kost},
+    {'id': 3, 'name': 'Studio Apartemen Sudirman', 'category': 'Apartemen', 'location': 'Jakarta', 'price': 'Rp
+    3.200.000 / bln', 'image': img_apartemen},
+    {'id': 4, 'name': 'Villa Asri Bukittinggi', 'category': 'Villa', 'location': 'Bukittinggi', 'price': 'Rp 1.450.000 /
+    mlm', 'image': img_villa},
+    {'id': 5, 'name': 'Kontrakan Nyaman Sukajadi', 'category': 'Kontrakan', 'location': 'Pekanbaru', 'price': 'Rp
+    1.650.000 / bln', 'image': img_kontrakan},
+    {'id': 6, 'name': 'Ruko Strategis Arengka', 'category': 'Ruko', 'location': 'Pekanbaru', 'price': 'Rp 45.000.000 /
+    thn', 'image': img_ruko},
+    {'id': 7, 'name': 'Tanah Kavling Kubang Raya', 'category': 'Tanah', 'location': 'Pekanbaru', 'price': 'Rp
+    185.000.000', 'image': img_tanah},
+    {'id': 8, 'name': 'Paviliun Tenang Marpoyan', 'category': 'Lainnya', 'location': 'Pekanbaru', 'price': 'Rp 1.100.000
+    / bln', 'image': img_lainnya}
+    ] %}
+    {% set list_houses = houses if (houses and houses|length > 0) else sample_houses %}
+    {% set is_sample = not (houses and houses|length > 0) %}
+
+    <div class="page-wrap">
+        <header class="topbar">
+            <div class="greeting">
+                <h1>Hi, {{ session.get('username') or 'Tamu' }}</h1>
+                <p class="location-sub">
+                    <span class="pin-dot"></span>
+                    <span id="locationLabel">{{ q if q else (kategori if kategori else 'Pekanbaru, Indonesia') }}</span>
+                </p>
+            </div>
+
+            <div class="top-actions">
+                <button type="button" class="icon-btn-3d" id="notifBtn" aria-label="Notifikasi" title="Notifikasi">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="notif-dot" id="notifDot"></span>
+                </button>
+
+                <a href="{{ url_for('main.auth') }}" class="avatar-3d"
+                    title="{{ 'Akun ' ~ session.get('username') if session.get('username') else 'Masuk / Daftar' }}">
+                    {{ (session.get('username') or 'T')[0]|upper }}
+                </a>
+            </div>
+        </header>
+
+        <section class="card-3d notif-drawer" id="notifDrawer">
+            <div class="section-head" style="margin-bottom: 8px;">
+                <h2>Notifikasi Terbaru</h2>
+                <button type="button" class="link-btn" id="closeNotifBtn">Tutup</button>
+            </div>
+            <div class="notif-item">
+                <strong>Selamat datang di FindHouse</strong>
+                Gunakan kolom cari, kategori, atau menu Dashboard di bawah untuk mengelola properti.
+            </div>
+            <div class="notif-item">
+                <strong>Tips Favorit</strong>
+                Klik ikon hati pada kartu properti untuk menyimpan daftar pilihanmu.
+            </div>
+        </section>
+
+        <section class="search-panel card-3d">
+            <form class="search-form" method="get" action="{{ url_for('main.index') }}" id="searchForm">
+                <input type="hidden" name="kategori" id="kategoriHidden" value="{{ kategori }}">
+                <div class="search-input-3d">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="searchInput" name="q" value="{{ q }}"
+                        placeholder="Mau cari di mana... (nama atau lokasi)">
+                    <a href="{{ url_for('main.index') }}" class="clear-filter" id="resetFilterBtn"
+                        title="Reset filter">Reset</a>
+                </div>
+                <button type="submit" class="btn-3d btn-search" id="searchSubmitBtn">Cari</button>
+            </form>
+
+            <a href="{{ url_for('explore.jelajah') }}{% if q %}?kota={{ q|urlencode }}{% endif %}"
+                class="btn-3d btn-wide">
+                Cari Kos se-Indonesia
+            </a>
+        </section>
+
+        <section class="section-block">
+            <div class="section-head">
+                <h2>Kategori</h2>
+                <button type="button" class="link-btn" id="allCatBtn">Semua Kategori</button>
+            </div>
+
+            <div class="category-grid" id="categoryGrid">
+                {% for label, icon, desc in categories %}
+                {% set is_active = (kategori|lower == label|lower) %}
+                <button type="button" class="cat-item {{ 'is-active' if is_active else '' }}" data-cat="{{ label }}"
+                    style="background: transparent; border: none; cursor: pointer;">
+                    <span class="cat-icon-3d">
+                        {% if icon == 'home' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path>
+                        </svg>
+                        {% elif icon == 'bed' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 7v11M21 11v7M3 14h18M7 14v-3a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3"></path>
+                        </svg>
+                        {% elif icon == 'building' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+                            <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"></path>
+                        </svg>
+                        {% elif icon == 'umbrella' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M22 12a10 10 0 0 0-20 0z"></path>
+                            <path d="M12 12v8a2 2 0 0 0 4 0"></path>
+                        </svg>
+                        {% elif icon == 'key' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <circle cx="7.5" cy="15.5" r="4.5"></circle>
+                            <path d="M11.5 11.5L21 2l-3 3 2.5 2.5"></path>
+                        </svg>
+                        {% elif icon == 'store' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M3 9l1.5-5h15L21 9"></path>
+                            <path d="M4 9h16v11H4z"></path>
+                            <path d="M9 20v-6h6v6"></path>
+                        </svg>
+                        {% elif icon == 'map' %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                            <line x1="8" y1="2" x2="8" y2="18"></line>
+                            <line x1="16" y1="6" x2="16" y2="22"></line>
+                        </svg>
+                        {% else %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        </svg>
+                        {% endif %}
+                    </span>
+                    <span>{{ label }}</span>
+                    <span class="cat-sub">{{ desc }}</span>
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="cat-banner" id="catBanner">
+                <span>Kategori aktif: <strong id="activeCatText">{{ kategori if kategori else 'Semua Kategori'
+                        }}</strong></span>
+                <span id="visibleCountText">{{ list_houses|length }} properti tampil</span>
+            </div>
+        </section>
+
+        <section class="section-block" id="favoritSection">
+            <div class="section-head">
+                <h2>
+                    Favorit (<span id="favCount">{{ list_houses|length }}</span>)
+                    {% if is_sample %}<span class="badge-demo">Contoh</span>{% endif %}
+                </h2>
+                <button type="button" class="link-btn" id="toggleAllBtn">View All</button>
+            </div>
+
+            <div class="property-grid" id="propertyGrid">
+                {% for h in list_houses %}
+                {% set card_href = '#' if is_sample else url_for('main.detail', house_id=h['id']) %}
+                {% set cat_low = (h['category'] or '')|lower %}
+                {% if cat_low in ['kost', 'tanah', 'lainnya'] %}
+                {% set fallback_img = svg_base_kos %}
+                {% elif cat_low in ['apartemen', 'ruko'] %}
+                {% set fallback_img = svg_base_gedung %}
+                {% else %}
+                {% set fallback_img = svg_base_rumah %}
+                {% endif %}
+
+                {% set raw_img = h['image'] or '' %}
+                {% if raw_img.startswith('http://') or raw_img.startswith('https://') or raw_img.startswith('/') or
+                raw_img.startswith('data:') %}
+                {% set final_img = raw_img %}
+                {% elif raw_img %}
+                {% set final_img = url_for('static', filename=raw_img) %}
+                {% else %}
+                {% set final_img = fallback_img %}
+                {% endif %}
+
+                <article class="house-card-3d" data-house-id="{{ h['id'] }}" data-category="{{ cat_low }}"
+                    data-search="{{ (h['name'] ~ ' ' ~ h['location'] ~ ' ' ~ h['category'])|lower }}">
+                    <div class="thumb-3d">
+                        <img src="{{ final_img }}" alt="{{ h['name'] }}" loading="lazy"
+                            onerror="this.onerror=null;this.src='{{ fallback_img }}';">
+                        <span class="badge-cat">{{ h['category'] }}</span>
+                        <button type="button" class="fav-btn-3d is-fav" data-fav-id="{{ h['id'] }}"
+                            aria-label="Favoritkan" title="Simpan ke Favorit">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                <path
+                                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z">
+                                </path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <a href="{{ card_href }}" class="card-body">
+                        <h3 class="house-title">{{ h['name'] }}</h3>
+                        <div class="house-meta">
+                            <span>{{ h['location'] }}</span>
+                            <strong class="house-price">{{ h['price'] }}</strong>
+                        </div>
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+
+            <div class="empty-3d" id="noMatchBox" style="display: none; margin-top: 16px;">
+                <p>Tidak ada properti yang cocok dengan pencarian atau kategori tersebut.</p>
+                <button type="button" class="btn-3d btn-search" id="clearAllBtn">Tampilkan Semua</button>
+            </div>
+        </section>
+    </div>
+
+    <nav class="bottom-nav-3d" aria-label="Navigasi utama">
+        <a href="{{ url_for('main.index') }}" class="nav-item active" title="Beranda">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5L12 3z"></path>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('owner.dashboard') }}" class="nav-item" title="Dashboard Pemilik">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="8" rx="1.5"></rect>
+                <rect x="14" y="15" width="7" height="6" rx="1.5"></rect>
+            </svg>
+        </a>
+
+        <button type="button" class="nav-center-3d" id="navSearchBtn" title="Cari Properti">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+            </svg>
+        </button>
+
+        <button type="button" class="nav-item" id="navFavBtn" title="Favorit">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z">
+                </path>
+            </svg>
+        </button>
+
+        <a href="{{ url_for('main.auth') }}" class="nav-item" title="Profil & Akun">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.5c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2c0-2.4-3.3-4.5-7.5-4.5z">
+                </path>
+            </svg>
+        </a>
+    </nav>
+
+    <script>
+        (function () {
+            const searchForm = document.getElementById("searchForm");
+            const searchInput = document.getElementById("searchInput");
+            const kategoriHidden = document.getElementById("kategoriHidden");
+            const locationLabel = document.getElementById("locationLabel");
+            const activeCatText = document.getElementById("activeCatText");
+            const visibleCountText = document.getElementById("visibleCountText");
+            const noMatchBox = document.getElementById("noMatchBox");
+            const clearAllBtn = document.getElementById("clearAllBtn");
+            const allCatBtn = document.getElementById("allCatBtn");
+            const catButtons = Array.from(document.querySelectorAll(".cat-item"));
+
+            const navSearchBtn = document.getElementById("navSearchBtn");
+            const navFavBtn = document.getElementById("navFavBtn");
+            const toggleAllBtn = document.getElementById("toggleAllBtn");
+            const notifBtn = document.getElementById("notifBtn");
+            const notifDrawer = document.getElementById("notifDrawer");
+            const closeNotifBtn = document.getElementById("closeNotifBtn");
+            const notifDot = document.getElementById("notifDot");
+            const favCountEl = document.getElementById("favCount");
+            const cards = Array.from(document.querySelectorAll(".house-card-3d"));
+            const favButtons = Array.from(document.querySelectorAll(".fav-btn-3d"));
+
+            let activeCategory = (kategoriHidden?.value || "").trim().toLowerCase();
+            let showingOnlyFav = false;
+
+            const STORAGE_KEY = "findhouse_favs_v1";
+            const savedFavs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+
+            if (Array.isArray(savedFavs)) {
+                favButtons.forEach((btn) => {
+                    const id = String(btn.dataset.favId);
+                    btn.classList.toggle("is-fav", savedFavs.includes(id));
+                });
+            }
+
+            function updateFavCounter() {
+                if (!favCountEl) return;
+                const activeCount = favButtons.filter((b) => b.classList.contains("is-fav")).length;
+                favCountEl.textContent = activeCount;
+            }
+
+            function runFilters() {
+                const query = (searchInput?.value || "").trim().toLowerCase();
+                let visibleCount = 0;
+
+                cards.forEach((card) => {
+                    const cardCat = (card.dataset.category || "").toLowerCase();
+                    const cardSearch = (card.dataset.search || "").toLowerCase();
+                    const favBtn = card.querySelector(".fav-btn-3d");
+                    const isFav = favBtn ? favBtn.classList.contains("is-fav") : false;
+
+                    const matchCat = !activeCategory || cardCat === activeCategory;
+                    const matchQuery = !query || cardSearch.includes(query);
+                    const matchFav = !showingOnlyFav || isFav;
+
+                    const show = matchCat && matchQuery && matchFav;
+                    card.classList.toggle("is-hidden", !show);
+                    if (show) visibleCount += 1;
+                });
+
+                if (noMatchBox) {
+                    noMatchBox.style.display = visibleCount === 0 ? "block" : "none";
+                }
+                if (visibleCountText) {
+                    visibleCountText.textContent = `${visibleCount} properti tampil`;
+                }
+                if (activeCatText) {
+                    activeCatText.textContent = activeCategory
+                        ? activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)
+                        : "Semua Kategori";
+                }
+                if (locationLabel) {
+                    if (query) {
+                        locationLabel.textContent = `Pencarian: ${searchInput.value.trim()}`;
+                    } else if (activeCategory) {
+                        locationLabel.textContent = `Kategori: ${activeCatText.textContent}`;
+                    } else {
+                        locationLabel.textContent = "Pekanbaru, Indonesia";
+                    }
+                }
+            }
+
+            catButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const clickedCat = (btn.dataset.cat || "").toLowerCase();
+                    activeCategory = activeCategory === clickedCat ? "" : clickedCat;
+                    if (kategoriHidden) kategoriHidden.value = activeCategory;
+
+                    catButtons.forEach((b) => {
+                        b.classList.toggle("is-active", (b.dataset.cat || "").toLowerCase() === activeCategory);
+                    });
+                    runFilters();
+                });
+            });
+
+            if (allCatBtn) {
+                allCatBtn.addEventListener("click", () => {
+                    activeCategory = "";
+                    if (kategoriHidden) kategoriHidden.value = "";
+                    catButtons.forEach((b) => b.classList.remove("is-active"));
+                    runFilters();
+                });
+            }
+
+            if (searchForm) {
+                searchForm.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    runFilters();
+                    document.getElementById("favoritSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", runFilters);
+            }
+
+            if (clearAllBtn) {
+                clearAllBtn.addEventListener("click", () => {
+                    activeCategory = "";
+                    showingOnlyFav = false;
+                    if (kategoriHidden) kategoriHidden.value = "";
+                    if (searchInput) searchInput.value = "";
+                    if (toggleAllBtn) toggleAllBtn.textContent = "View All";
+                    catButtons.forEach((b) => b.classList.remove("is-active"));
+                    runFilters();
+                });
+            }
+
+            favButtons.forEach((btn) => {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    btn.classList.toggle("is-fav");
+                    const ids = favButtons
+                        .filter((b) => b.classList.contains("is-fav"))
+                        .map((b) => String(b.dataset.favId));
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+                    updateFavCounter();
+                    if (showingOnlyFav) runFilters();
+                });
+            });
+
+            if (toggleAllBtn) {
+                toggleAllBtn.addEventListener("click", () => {
+                    showingOnlyFav = !showingOnlyFav;
+                    toggleAllBtn.textContent = showingOnlyFav ? "Show All" : "View All";
+                    runFilters();
+                });
+            }
+
+            if (navFavBtn) {
+                navFavBtn.addEventListener("click", () => {
+                    showingOnlyFav = !showingOnlyFav;
+                    if (toggleAllBtn) toggleAllBtn.textContent = showingOnlyFav ? "Show All" : "View All";
+                    runFilters();
+                    document.getElementById("favoritSection")?.scrollIntoView({ behavior: "smooth" });
+                });
+            }
+
+            if (navSearchBtn && searchInput) {
+                navSearchBtn.addEventListener("click", () => {
+                    searchInput.scrollIntoView({ behavior: "smooth", block: "center" });
+                    setTimeout(() => searchInput.focus(), 250);
+                });
+            }
+
+            if (notifBtn && notifDrawer) {
+                notifBtn.addEventListener("click", () => {
+                    notifDrawer.classList.toggle("is-open");
+                    if (notifDot) notifDot.style.display = "none";
+                });
+            }
+
+            if (closeNotifBtn && notifDrawer) {
+                closeNotifBtn.addEventListener("click", () => {
+                    notifDrawer.classList.remove("is-open");
+                });
+            }
+
+            updateFavCounter();
+            runFilters();
+        })();
+    </script>
+</body>
+
+</html>

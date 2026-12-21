@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard - FindHouse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.15fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .dash-panel {
+            padding: 22px;
+        }
+
+        .dash-panel h2 {
+            margin: 0 0 16px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .dash-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dash-input,
+        .dash-select,
+        .dash-textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            border: 1px solid var(--border-navy);
+            background: rgba(5, 12, 23, 0.78);
+            color: var(--text-main);
+            font-size: 0.94rem;
+            outline: none;
+            box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.52);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .dash-input::placeholder,
+        .dash-textarea::placeholder {
+            color: var(--text-dim);
+        }
+
+        .dash-input:focus,
+        .dash-select:focus,
+        .dash-textarea:focus {
+            border-color: rgba(96, 165, 250, 0.65);
+            box-shadow:
+                inset 0 3px 8px rgba(0, 0, 0, 0.52),
+                0 0 0 4px rgba(59, 130, 246, 0.18);
+        }
+
+        .dash-textarea {
+            min-height: 92px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 4px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary-3d {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            border-radius: 15px;
+            border: 1px solid var(--border-bright);
+            background: linear-gradient(160deg, var(--navy-800) 0%, var(--navy-900) 100%);
+            color: var(--text-soft);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary-3d:hover {
+            color: var(--text-main);
+            border-color: #93c5fd;
+        }
+
+        .flash-box {
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #fde68a;
+            background: rgba(226, 184, 102, 0.14);
+            border: 1px solid rgba(226, 184, 102, 0.35);
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .stat-box-3d {
+            padding: 16px;
+            border-radius: 20px;
+            background: linear-gradient(160deg, rgba(20, 40, 71, 0.92) 0%, rgba(9, 18, 34, 0.96) 100%);
+            border: 1px solid var(--border-navy);
+            box-shadow: var(--shadow-3d);
+        }
+
+        .stat-box-3d span {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            margin-bottom: 6px;
+        }
+
+        .stat-box-3d strong {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .owner-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .owner-item-3d {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(6, 14, 27, 0.72);
+            border: 1px solid var(--border-navy);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .owner-item-info h3 {
+            margin: 0 0 5px;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .owner-item-meta {
+            font-size: 0.84rem;
+            color: var(--text-soft);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .owner-price {
+            color: var(--gold-soft);
+            font-weight: 700;
+        }
+
+        .owner-item-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-sm-3d {
+            padding: 8px 13px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid var(--border-bright);
+            background: linear-gradient(160deg, var(--navy-800) 0%, var(--navy-900) 100%);
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .btn-sm-3d:hover {
+            border-color: #93c5fd;
+        }
+
+        .btn-danger-3d {
+            padding: 8px 13px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            background: rgba(153, 27, 27, 0.35);
+            color: #fecaca;
+            cursor: pointer;
+        }
+
+        .btn-danger-3d:hover {
+            background: rgba(185, 28, 28, 0.55);
+        }
+
+        @media (max-width: 860px) {
+            .dash-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% set total_houses = houses|length if houses else 0 %}
+    {% set with_img = houses|selectattr('image')|list|length if houses else 0 %}
+
+    <div class="page-wrap">
+        <header class="topbar">
+            <div class="greeting">
+                <h1>Dashboard</h1>
+                <p class="location-sub">
+                    <span class="pin-dot"></span>
+                    Halo {{ session.get('username') or 'Pemilik' }}, kelola propertimu di sini
+                </p>
+            </div>
+
+            <div class="top-actions">
+                <a href="{{ url_for('main.index') }}" class="back-pill-3d">&larr; Beranda</a>
+                <a href="{{ url_for('main.auth') }}" class="avatar-3d" title="Akun">
+                    {{ (session.get('username') or 'U')[0]|upper }}
+                </a>
+            </div>
+        </header>
+
+        {% for message in get_flashed_messages() %}
+        <div class="flash-box">{{ message }}</div>
+        {% endfor %}
+
+        <section class="stats-strip">
+            <div class="stat-box-3d">
+                <span>Total Properti</span>
+                <strong>{{ total_houses }}</strong>
+            </div>
+            <div class="stat-box-3d">
+                <span>Kategori Aktif</span>
+                <strong>8 Kategori</strong>
+            </div>
+            <div class="stat-box-3d">
+                <span>Ada Foto</span>
+                <strong>{{ with_img }}</strong>
+            </div>
+        </section>
+
+        <div class="dash-grid">
+            <!-- Form Tambah / Edit Properti -->
+            <section class="card-3d dash-panel">
+                <h2>{{ 'Edit Properti' if house else 'Tambah Properti' }}</h2>
+
+                <form method="post" class="dash-form">
+                    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+                    <input class="dash-input" type="text" name="name" value="{{ house['name'] if house else '' }}"
+                        placeholder="Nama properti (contoh: Kost Melati)" required>
+
+                    <select class="dash-select" name="category" required>
+                        {% set cur_cat = house['category'] if house else 'Kost' %}
+                        {% for cat_opt in ['Rumah', 'Kost', 'Apartemen', 'Villa', 'Kontrakan', 'Ruko', 'Tanah',
+                        'Lainnya'] %}
+                        <option value="{{ cat_opt }}" {% if cur_cat|lower==cat_opt|lower %}selected{% endif %}>{{
+                            cat_opt }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <input class="dash-input" type="text" name="location"
+                        value="{{ house['location'] if house else '' }}" placeholder="Lokasi (contoh: Pekanbaru)"
+                        required>
+
+                    <input class="dash-input" type="text" name="price" value="{{ house['price'] if house else '' }}"
+                        placeholder="Harga (contoh: Rp 850.000 / bln)" required>
+
+                    <input class="dash-input" type="text" name="phone" value="{{ house['phone'] if house else '' }}"
+                        placeholder="Nomor WhatsApp (contoh: 081234567890)" required>
+
+                    <input class="dash-input" type="text" name="image" value="{{ house['image'] if house else '' }}"
+                        placeholder="Link foto (https://... opsional)">
+
+                    <textarea class="dash-textarea" name="description"
+                        placeholder="Deskripsi properti, fasilitas, aturan, dll.">{{ house['description'] if house else '' }}</textarea>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn-3d btn-search">
+                            {{ 'Simpan Perubahan' if house else 'Simpan' }}
+                        </button>
+                        {% if house %}
+                        <a href="{{ url_for('owner.dashboard') }}" class="btn-secondary-3d">Batal Edit</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </section>
+
+            <!-- Daftar Properti Milik User -->
+            <section class="card-3d dash-panel">
+                <h2>Daftar Properti Saya</h2>
+
+                <div class="search-input-3d" style="margin-bottom: 12px;">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="dashFilterInput" placeholder="Cari nama, lokasi, atau kategori...">
+                </div>
+
+                {% if houses %}
+                <div class="owner-list" id="ownerList">
+                    {% for h in houses %}
+                    <article class="owner-item-3d"
+                        data-filter="{{ (h['name'] ~ ' ' ~ h['location'] ~ ' ' ~ h['category'])|lower }}">
+                        <div class="owner-item-info">
+                            <h3>{{ h['name'] }}</h3>
+                            <div class="owner-item-meta">
+                                <span>{{ h['category'] }}</span>
+                                <span>&bull;</span>
+                                <span>{{ h['location'] }}</span>
+                                <span>&bull;</span>
+                                <span class="owner-price">{{ h['price'] }}</span>
+                            </div>
+                        </div>
+
+                        <div class="owner-item-actions">
+                            <a href="{{ url_for('main.detail', house_id=h['id']) }}" class="btn-sm-3d">Lihat</a>
+                            <a href="{{ url_for('owner.dashboard', house_id=h['id']) }}" class="btn-sm-3d">Edit</a>
+                            <form method="post" action="{{ url_for('owner.delete', house_id=h['id']) }}"
+                                onsubmit="return confirm('Hapus properti ini?');">
+                                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn-danger-3d">Hapus</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-3d" style="margin-top: 12px;">
+                    <p>Belum ada properti yang kamu tambahkan. Isi form di samping untuk mulai menambahkan.</p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+
+    <nav class="bottom-nav-3d" aria-label="Navigasi utama">
+        <a href="{{ url_for('main.index') }}" class="nav-item" title="Beranda">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5L12 3z"></path>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('owner.dashboard') }}" class="nav-item active" title="Dashboard Pemilik">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="8" rx="1.5"></rect>
+                <rect x="14" y="15" width="7" height="6" rx="1.5"></rect>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('explore.jelajah') }}" class="nav-center-3d" title="Jelajah Kos">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('main.index') }}#favoritSection" class="nav-item" title="Favorit">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z">
+                </path>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('main.auth') }}" class="nav-item" title="Profil & Akun">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.5c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2c0-2.4-3.3-4.5-7.5-4.5z">
+                </path>
+            </svg>
+        </a>
+    </nav>
+
+    <script>
+        (function () {
+            const input = document.getElementById("dashFilterInput");
+            const items = Array.from(document.querySelectorAll(".owner-item-3d"));
+            if (!input || !items.length) return;
+            input.addEventListener("input", () => {
+                const q = input.value.trim().toLowerCase();
+                items.forEach((item) => {
+                    const txt = (item.dataset.filter || "").toLowerCase();
+                    item.style.display = !q || txt.includes(q) ? "" : "none";
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>

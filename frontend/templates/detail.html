@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ house['name'] if house else 'Detail Properti' }} - FindHouse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .detail-card-3d {
+            padding: 24px;
+            border-radius: 26px;
+        }
+
+        .detail-hero-box {
+            height: 240px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 22px;
+            border: 1px solid var(--border-navy);
+            box-shadow: var(--shadow-3d);
+        }
+
+        .detail-hero-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .detail-price-pill {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--gold-soft);
+            background: rgba(226, 184, 102, 0.14);
+            border: 1px solid rgba(226, 184, 102, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .detail-title {
+            margin: 0 0 8px;
+            font-size: clamp(1.45rem, 3vw, 2rem);
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .detail-loc {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-soft);
+            font-size: 0.94rem;
+            margin-bottom: 20px;
+        }
+
+        .detail-section {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(5, 12, 23, 0.68);
+            border: 1px solid var(--border-navy);
+            margin-bottom: 20px;
+        }
+
+        .detail-section h2 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .detail-section p {
+            margin: 0;
+            color: var(--text-soft);
+            line-height: 1.6;
+            font-size: 0.94rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-ghost-3d {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: 15px;
+            border: 1px solid var(--border-bright);
+            background: linear-gradient(160deg, var(--navy-800) 0%, var(--navy-900) 100%);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-3d);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-ghost-3d:hover {
+            transform: translateY(-2px);
+            border-color: #93c5fd;
+        }
+
+        .owner-chip {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(125, 175, 245, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 0.88rem;
+            color: var(--text-soft);
+        }
+
+        .owner-chip strong {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+
+<body>
+    {% set svg_base_kos =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzE1MzY2NyIvPjxyZWN0IHg9IjY1IiB5PSIxMDIiIHdpZHRoPSIyNzAiIGhlaWdodD0iNzgiIHJ4PSIxMiIgZmlsbD0iIzBiMWUyNiIvPjxyZWN0IHg9IjkwIiB5PSI3NiIgd2lkdGg9Ijc4IiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2UyYjg2NiIvPjxyZWN0IHg9IjE4MCIgeT0iNzYiIHdpZHRoPSI3OCIgaGVpZ2h0PSIzMiIgcng9IjgiIGZpbGw9IiNkYmVhZmUiLz48cmVjdCB4PSIyNzAiIHk9Ijg0IiB3aWR0aD0iNDYiIGhlaWdodD0iMjQiIHJ4PSI2IiBmaWxsPSIjNjBhNWZhIi8+PC9zdmc+"
+    %}
+    {% set svg_base_rumah =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzEyMmQ1OCIvPjxwb2x5Z29uIHBvaW50cz0iMjAwLDM4IDEwMCwxMTAgMzAwLDExMCIgZmlsbD0iI2UyYjg2NiIvPjxyZWN0IHg9IjEyMCIgeT0iMTEwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9Ijc0IiByeD0iOCIgZmlsbD0iI2YxZjVmOSIvPjxyZWN0IHg9IjE4MCIgeT0iMTM0IiB3aWR0aD0iNDAiIGhlaWdodD0iNTAiIHJ4PSI0IiBmaWxsPSIjMWUzYThhIi8+PC9zdmc+"
+    %}
+    {% set svg_base_gedung =
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjIwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIyMCIgZmlsbD0iIzBlMjI0NSIvPjxyZWN0IHg9IjEzMCIgeT0iNDgiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTM2IiByeD0iMTAiIGZpbGw9IiMxZTM4OGEiLz48cmVjdCB4PSIxNTIiIHk9IjY4IiB3aWR0aD0iMjYiIGhlaWdodD0iMjIiIHJ4PSI0IiBmaWxsPSIjZmRlNjhhIi8+PHJlY3QgeD0iMTg3IiB5PSI2OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iIzkzYzVmZCIvPjxyZWN0IHg9IjIyMiIgeT0iNjgiIHdpZHRoPSIyNiIgaGVpZ2h0PSIyMiIgcng9IjQiIGZpbGw9IiM5M2M1ZmQiLz48L3N2Zz4="
+    %}
+
+    {% set cat_low = (house['category'] if house and house['category'] else '')|lower %}
+    {% if cat_low in ['kost', 'tanah', 'lainnya'] %}
+    {% set fallback_img = svg_base_kos %}
+    {% elif cat_low in ['apartemen', 'ruko'] %}
+    {% set fallback_img = svg_base_gedung %}
+    {% else %}
+    {% set fallback_img = svg_base_rumah %}
+    {% endif %}
+
+    {% set raw_img = (house['image'] if house and house['image'] else '') %}
+    {% if raw_img.startswith('http://') or raw_img.startswith('https://') or raw_img.startswith('/') or
+    raw_img.startswith('data:') %}
+    {% set final_img = raw_img %}
+    {% elif raw_img %}
+    {% set final_img = url_for('static', filename=raw_img) %}
+    {% else %}
+    {% set final_img = fallback_img %}
+    {% endif %}
+
+    {% set clean_phone = (house['phone'] if house and house['phone'] else '6281234567890')|replace('+', '')|replace(' ',
+    '')|replace('-', '') %}
+    {% if clean_phone.startswith('0') %}
+    {% set clean_phone = '62' ~ clean_phone[1:] %}
+    {% endif %}
+
+    <div class="page-wrap">
+        <header class="topbar">
+            <a href="{{ url_for('main.index') }}" class="back-pill-3d">&larr; Kembali</a>
+            <span class="badge-cat" style="position: static;">{{ house['category'] if house else 'Properti' }}</span>
+        </header>
+
+        {% if house %}
+        <article class="card-3d detail-card-3d">
+            <div class="detail-hero-box">
+                <img src="{{ final_img }}" alt="{{ house['name'] }}"
+                    onerror="this.onerror=null;this.src='{{ fallback_img }}';">
+            </div>
+
+            <div class="detail-price-pill">{{ house['price'] }}</div>
+            <h1 class="detail-title">{{ house['name'] }}</h1>
+            <div class="detail-loc">
+                <span class="pin-dot"></span>
+                <span>{{ house['location'] }}</span>
+            </div>
+
+            <section class="detail-section">
+                <h2>Deskripsi</h2>
+                <p>{{ house['description'] if house['description'] else 'Tidak ada deskripsi tambahan untuk properti
+                    ini.' }}</p>
+            </section>
+
+            <div class="detail-actions">
+                <a class="btn-ghost-3d"
+                    href="https://www.google.com/maps/search/?api=1&query={{ (house['name'] ~ ' ' ~ house['location'])|urlencode }}"
+                    target="_blank" rel="noopener noreferrer">
+                    Lihat di Google Maps
+                </a>
+
+                <button type="button" class="btn-ghost-3d" id="shareBtn">
+                    Bagikan
+                </button>
+
+                <a class="btn-3d btn-search"
+                    href="https://wa.me/{{ clean_phone }}?text={{ ('Halo, saya tertarik dengan properti ' ~ house['name'] ~ ' di ' ~ house['location'])|urlencode }}"
+                    target="_blank" rel="noopener noreferrer">
+                    Hubungi Pemilik
+                </a>
+            </div>
+
+            <div class="owner-chip">
+                <span>Diposting oleh: <strong>{{ owner_name if owner_name else 'Pemilik Properti' }}</strong></span>
+                <span>ID #{{ house['id'] }}</span>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-3d">
+            <p>Data properti tidak ditemukan.</p>
+            <a href="{{ url_for('main.index') }}" class="btn-3d btn-search">Kembali ke Beranda</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <nav class="bottom-nav-3d" aria-label="Navigasi utama">
+        <a href="{{ url_for('main.index') }}" class="nav-item" title="Beranda">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5L12 3z"></path>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('owner.dashboard') }}" class="nav-item" title="Dashboard Pemilik">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="18" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="8" rx="1.5"></rect>
+                <rect x="14" y="15" width="7" height="6" rx="1.5"></rect>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('explore.jelajah') }}" class="nav-center-3d" title="Jelajah Kos">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('main.index') }}#favoritSection" class="nav-item" title="Favorit">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z">
+                </path>
+            </svg>
+        </a>
+
+        <a href="{{ url_for('main.auth') }}" class="nav-item" title="Profil & Akun">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path
+                    d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.5c-4.2 0-7.5 2.1-7.5 4.5V21h15v-2c0-2.4-3.3-4.5-7.5-4.5z">
+                </path>
+            </svg>
+        </a>
+    </nav>
+
+    <script>
+        (function () {
+            const shareBtn = document.getElementById("shareBtn");
+            if (!shareBtn) return;
+            shareBtn.addEventListener("click", async () => {
+                const url = window.location.href;
+                const title = document.title;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title, url });
+                        return;
+                    } catch (_) { }
+                }
+                try {
+                    await navigator.clipboard.writeText(url);
+                    const prev = shareBtn.textContent;
+                    shareBtn.textContent = "Tautan Disalin!";
+                    setTimeout(() => { shareBtn.textContent = prev; }, 1600);
+                } catch (_) {
+                    prompt("Salin tautan properti ini:", url);
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>
